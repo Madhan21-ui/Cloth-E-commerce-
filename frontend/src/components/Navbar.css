@@ -1,0 +1,544 @@
+/* =========================================================
+   SNEHA'S DENIM — NAVBAR
+   Works with the existing Navbar.jsx (no JSX changes needed).
+   Palette: hot pink, rose, navy, blush, white.
+========================================================= */
+
+:root {
+    --sdn-pink: #e6008d;
+    --sdn-rose: #c81050;
+    --sdn-navy: #17346b;
+    --sdn-navy-dark: #0d2148;
+    --sdn-blush: #fff5f9;
+    --sdn-blush-2: #fdeaf2;
+    --sdn-line: #efd2df;
+    --sdn-bar: 84px;
+}
+
+/* ---------- Announcement bar ---------- */
+
+.sd-announcement {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 16px;
+    background: linear-gradient(90deg, var(--sdn-navy-dark), var(--sdn-navy) 50%, var(--sdn-navy-dark));
+    color: #fff;
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.sd-announcement span {
+    color: #ff80b8;
+    font-size: 13px;
+}
+
+/* ---------- Header shell ---------- */
+
+.sd-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--sdn-line);
+    box-shadow: 0 6px 26px rgba(23, 52, 107, 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.sd-header::after {
+    /* thin brand accent line under the bar */
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--sdn-pink) 30%, var(--sdn-rose) 70%, transparent);
+    content: "";
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.sd-header *,
+.sd-header *::before,
+.sd-header *::after {
+    box-sizing: border-box;
+}
+
+.sd-nav {
+    display: flex;
+    width: 100%;
+    max-width: 1440px;
+    min-height: var(--sdn-bar);
+    align-items: center;
+    gap: 14px;
+    margin: auto;
+    padding: 8px clamp(16px, 3.5vw, 48px);
+}
+
+/* ---------- Logo ---------- */
+
+.sd-logo {
+    display: flex;
+    width: 150px;
+    flex-shrink: 0;
+    align-items: center;
+    margin-right: 6px;
+    text-decoration: none;
+}
+
+.sd-logo img {
+    display: block;
+    width: 100%;
+    height: 64px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+/* ---------- Desktop links (centered) ---------- */
+
+.sd-nav-links {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 2.6vw, 40px);
+}
+
+.sd-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sd-nav-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 2px;
+    color: var(--sdn-navy);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+}
+
+.sd-nav-links a::after {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--sdn-pink);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sd-nav-links a:hover,
+.sd-nav-links a.is-active {
+    color: var(--sdn-rose);
+}
+
+.sd-nav-links a:hover::after,
+.sd-nav-links a.is-active::after {
+    transform: scaleX(1);
+}
+
+/* the older markup drew its underline on a different element; neutralise it */
+.sd-nav-links a.is-active::before {
+    content: none;
+}
+
+/* ---------- Action buttons ---------- */
+
+.sd-header-shop,
+.sd-header-cta {
+    display: inline-flex;
+    min-height: 46px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+        box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* WhatsApp Navbar Button */
+
+/* =========================================
+   WHATSAPP BUTTON - GREEN BRAND STYLE
+========================================= */
+
+.sd-header-cta {
+    display: inline-flex !important;
+    min-height: 46px;
+    min-width: 150px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 20px;
+
+    background: #25D366 !important;
+    color: #ffffff !important;
+    border: 1px solid #25D366 !important;
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.20);
+    transition: all 0.25s ease;
+}
+
+.sd-header-cta svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+    color: #ffffff !important;
+    flex-shrink: 0;
+}
+
+.sd-header-cta span {
+    display: inline !important;
+    color: #ffffff !important;
+}
+
+.sd-header-cta:hover {
+    background: #128C4A !important;
+    border-color: #128C4A !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(37, 211, 102, 0.30);
+    transform: translateY(-2px);
+}
+
+.sd-header-cta:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) {
+    .sd-header-shop:hover {
+        background: var(--sdn-navy);
+        border-color: var(--sdn-navy);
+        box-shadow: 0 10px 24px rgba(23, 52, 107, 0.28);
+        transform: translateY(-1px);
+    }
+
+    .sd-header-cta:hover {
+        background: var(--sdn-navy);
+        color: #fff;
+    }
+}
+
+/* ---------- Cart ---------- */
+
+.sd-header-cart {
+    position: relative;
+    display: inline-flex;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0 2px;
+    border: 1px solid var(--sdn-line);
+    border-radius: 50%;
+    background: var(--sdn-blush);
+    color: var(--sdn-navy);
+    text-decoration: none;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.sd-header-cart svg {
+    transition: transform 0.25s ease;
+}
+
+@media (hover: hover) {
+    .sd-header-cart:hover {
+        border-color: var(--sdn-rose);
+        background: var(--sdn-blush-2);
+        color: var(--sdn-rose);
+    }
+
+    .sd-header-cart:hover svg {
+        transform: scale(1.1);
+    }
+}
+
+.sd-cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: flex;
+    min-width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: var(--sdn-rose);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* bag bounce when a product flies in */
+.sd-cart-bounce {
+    animation: sdCartBounce 0.55s ease;
+}
+
+@keyframes sdCartBounce {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    35% {
+        transform: scale(1.3) rotate(-10deg);
+    }
+
+    65% {
+        transform: scale(0.9) rotate(8deg);
+    }
+}
+
+/* ---------- Menu button (mobile) ---------- */
+
+.sd-menu-btn {
+    display: none;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--sdn-line);
+    border-radius: 50%;
+    background: var(--sdn-blush);
+    color: var(--sdn-navy);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sd-menu-btn[aria-expanded="true"] {
+    border-color: var(--sdn-rose);
+    background: var(--sdn-rose);
+    color: #fff;
+}
+
+/* ---------- Mobile menu panel ---------- */
+
+.sd-mobile-nav {
+    display: none;
+}
+
+/* ---------- Focus ---------- */
+
+.sd-header a:focus-visible,
+.sd-header button:focus-visible {
+    outline: 3px solid var(--sdn-pink);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+/* laptops: WhatsApp becomes an icon button to save room */
+@media (max-width: 1180px) {
+    .sd-header-cta {
+        width: 46px;
+        padding: 0;
+    }
+
+    .sd-header-cta span {
+        display: none;
+    }
+
+    .sd-nav-links {
+        gap: clamp(14px, 2vw, 26px);
+    }
+
+    .sd-nav-links a {
+        font-size: 11px;
+        letter-spacing: 1.3px;
+    }
+}
+
+/* tablet + phone: hamburger menu */
+@media (max-width: 960px) {
+    :root {
+        --sdn-bar: 72px;
+    }
+
+    .sd-nav {
+        gap: 10px;
+    }
+
+    .sd-logo {
+        width: 128px;
+        margin-right: auto;
+    }
+
+    .sd-logo img {
+        height: 56px;
+    }
+
+    .sd-nav-links,
+    .sd-header-cta {
+        display: none;
+    }
+
+    .sd-menu-btn {
+        display: inline-flex;
+    }
+
+    .sd-header-shop {
+        min-height: 44px;
+        padding: 0 16px;
+    }
+
+    .sd-mobile-nav {
+        display: flex;
+        max-height: calc(100vh - 120px);
+        max-height: calc(100dvh - 120px);
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px clamp(16px, 4vw, 32px) 22px;
+        overflow-y: auto;
+        border-top: 1px solid var(--sdn-line);
+        background: #fff;
+        box-shadow: 0 18px 30px rgba(23, 52, 107, 0.12);
+        animation: sdMenuIn 0.25s ease-out;
+    }
+
+    .sd-mobile-nav a {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        gap: 10px;
+        padding: 0 6px;
+        border-bottom: 1px solid #f5e3ec;
+        color: var(--sdn-navy);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color 0.2s ease, padding-left 0.2s ease;
+    }
+
+    .sd-mobile-nav a.is-active {
+        padding-left: 12px;
+        border-left: 3px solid var(--sdn-pink);
+        color: var(--sdn-rose);
+    }
+
+    .sd-mobile-nav a:active {
+        color: var(--sdn-rose);
+    }
+
+    /* Shop Now: solid button */
+    .sd-mobile-nav a.sd-mobile-shop {
+        justify-content: center;
+        margin-top: 14px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: linear-gradient(135deg, var(--sdn-pink), var(--sdn-rose));
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(200, 16, 80, 0.25);
+    }
+
+    /* WhatsApp (last link): outlined button */
+    .sd-mobile-nav a:last-child:not(.sd-mobile-shop) {
+        justify-content: center;
+        margin-top: 10px;
+        padding: 0;
+        border: 1px solid var(--sdn-navy);
+        border-radius: 4px;
+    }
+}
+
+@keyframes sdMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* phones: Shop Now lives in the menu, keep the bar clean */
+@media (max-width: 560px) {
+    .sd-announcement {
+        padding: 7px 10px;
+        font-size: 8px;
+        letter-spacing: 1.2px;
+        gap: 8px;
+    }
+
+    .sd-nav {
+        padding-inline: 14px;
+    }
+
+    .sd-header-shop {
+        display: none;
+    }
+
+    .sd-logo {
+        width: 118px;
+    }
+
+    .sd-logo img {
+        height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sd-mobile-nav,
+    .sd-cart-bounce {
+        animation: none;
+    }
+
+    .sd-header *,
+    .sd-header *::before,
+    .sd-header *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
