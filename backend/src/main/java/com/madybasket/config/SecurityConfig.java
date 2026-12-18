@@ -34,33 +34,36 @@ public class SecurityConfig {
 
                                 .authorizeHttpRequests(auth -> auth
 
-                                                // Allow CORS preflight requests
+                                                // CORS preflight
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                                                // Public health and authentication endpoints
+                                                // Public actuator health and info
+                                                .requestMatchers(
+                                                                "/actuator/health",
+                                                                "/actuator/health/**",
+                                                                "/actuator/info")
+                                                .permitAll()
+
+                                                // Public authentication endpoints
                                                 .requestMatchers(
                                                                 "/api/v1/health",
                                                                 "/api/v1/auth/register",
                                                                 "/api/v1/auth/login")
                                                 .permitAll()
 
-                                                // Public access to uploaded product images
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/uploads/**")
-                                                .permitAll()
+                                                // Public product images
+                                                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
 
-                                                // Admin-only APIs, including image uploads
+                                                // Admin-only APIs
                                                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
 
-                                                // Only ADMIN can create products and categories
+                                                // Product and category write operations: ADMIN only
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/v1/products/**",
                                                                 "/api/v1/categories/**")
                                                 .hasRole("ADMIN")
 
-                                                // Only ADMIN can update products and categories
                                                 .requestMatchers(
                                                                 HttpMethod.PUT,
                                                                 "/api/v1/products/**",
@@ -73,7 +76,6 @@ public class SecurityConfig {
                                                                 "/api/v1/categories/**")
                                                 .hasRole("ADMIN")
 
-                                                // Only ADMIN can delete products and categories
                                                 .requestMatchers(
                                                                 HttpMethod.DELETE,
                                                                 "/api/v1/products/**",
@@ -87,7 +89,7 @@ public class SecurityConfig {
                                                                 "/api/v1/products/**")
                                                 .permitAll()
 
-                                                // All remaining endpoints require authentication
+                                                // All other APIs require JWT authentication
                                                 .anyRequest().authenticated())
 
                                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -118,11 +120,12 @@ public class SecurityConfig {
 
                 CorsConfiguration configuration = new CorsConfiguration();
 
-                configuration.setAllowedOrigins(
-                                List.of("http://localhost:5173"));
+                configuration.setAllowedOrigins(List.of(
+                                "http://localhost:5173",
+                                "https://cloth-e-commerce-seven.vercel.app"));
 
-                configuration.setAllowedMethods(
-                                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                configuration.setAllowedMethods(List.of(
+                                "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
                 configuration.setAllowedHeaders(List.of("*"));
                 configuration.setExposedHeaders(List.of("Authorization"));

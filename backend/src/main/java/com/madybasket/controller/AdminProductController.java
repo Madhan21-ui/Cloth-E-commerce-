@@ -1,4 +1,3 @@
-
 package com.madybasket.controller;
 
 import com.madybasket.dto.ProductRequest;
@@ -7,38 +6,54 @@ import com.madybasket.entity.Category;
 import com.madybasket.entity.Product;
 import com.madybasket.entity.ProductImage;
 import com.madybasket.entity.ProductVariant;
-import com.madybasket.repository.ProductRepository;
-import com.madybasket.service.ProductService;
 import com.madybasket.exception.ResourceNotFoundException;
-
+import com.madybasket.repository.ProductRepository;
+import com.madybasket.service.ImageStorageService;
+import com.madybasket.service.ProductService;
 import jakarta.validation.Valid;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/admin/products")
 public class AdminProductController {
 
+        private static final Logger log = LoggerFactory.getLogger(AdminProductController.class);
+
+        private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+                        "id",
+                        "name",
+                        "price",
+                        "createdAt",
+                        "stockQuantity");
+
         private final ProductService productService;
         private final ProductRepository productRepository;
+        private final ImageStorageService imageStorageService;
 
+        // FIX: ImageStorageService is now a constructor parameter so Spring can
+        // inject it (previously it was assigned but never declared as a parameter).
         public AdminProductController(
                         ProductService productService,
-                        ProductRepository productRepository) {
+                        ProductRepository productRepository,
+                        ImageStorageService imageStorageService) {
 
                 this.productService = productService;
                 this.productRepository = productRepository;
+                this.imageStorageService = imageStorageService;
         }
 
         // Convert request DTO into Product entity
@@ -67,6 +82,8 @@ public class AdminProductController {
                 product.setMixMatchEligible(request.mixMatchEligible());
                 product.setMixMatchGroup(request.mixMatchGroup());
 
+                // NOTE: ProductService should resolve this to a managed Category
+                // (e.g. categoryRepository.findById / getReferenceById) before saving.
                 Category category = new Category();
                 category.setId(request.categoryId());
                 product.setCategory(category);
@@ -121,17 +138,13 @@ public class AdminProductController {
                                         "Page must be non-negative and size must be between 1 and 100");
                 }
 
-                if (!Set.of(
-                                "id",
-                                "name",
-                                "price",
-                                "createdAt",
-                                "stockQuantity").contains(sortBy)) {
-
+                if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
                         throw new IllegalArgumentException(
                                         "Unsupported sort field");
                 }
 
+                // Throws IllegalArgumentException for invalid values;
+                // make sure a @RestControllerAdvice maps it to HTTP 400.
                 Sort.Direction direction = Sort.Direction.fromString(sortDir);
 
                 return PageRequest.of(
@@ -143,14 +156,12 @@ public class AdminProductController {
         // GET normal products
         @GetMapping
         public ResponseEntity<Page<ProductResponse>> getAllProducts(
-
                         @RequestParam(defaultValue = "0") int page,
                         @RequestParam(defaultValue = "100") int size,
                         @RequestParam(defaultValue = "createdAt") String sortBy,
                         @RequestParam(defaultValue = "desc") String sortDir) {
 
-                Pageable pageable = createPageable(
-                                page, size, sortBy, sortDir);
+                Pageable pageable = createPageable(page, size, sortBy, sortDir);
 
                 Page<ProductResponse> products = productRepository
                                 .findByDeletedFalse(pageable)
@@ -162,14 +173,12 @@ public class AdminProductController {
         // GET deleted products
         @GetMapping("/deleted")
         public ResponseEntity<Page<ProductResponse>> getDeletedProducts(
-
                         @RequestParam(defaultValue = "0") int page,
                         @RequestParam(defaultValue = "100") int size,
                         @RequestParam(defaultValue = "createdAt") String sortBy,
                         @RequestParam(defaultValue = "desc") String sortDir) {
 
-                Pageable pageable = createPageable(
-                                page, size, sortBy, sortDir);
+                Pageable pageable = createPageable(page, size, sortBy, sortDir);
 
                 Page<ProductResponse> products = productRepository
                                 .findByDeletedTrue(pageable)
@@ -187,8 +196,7 @@ public class AdminProductController {
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Product not found: " + id));
 
-                return ResponseEntity.ok(
-                                ProductResponse.from(product));
+                return ResponseEntity.ok(ProductResponse.from(product));
         }
 
         // CREATE product
@@ -196,12 +204,39 @@ public class AdminProductController {
         public ResponseEntity<ProductResponse> createProduct(
                         @Valid @RequestBody ProductRequest request) {
 
-                Product savedProduct = productService.createProduct(
-                                toEntity(request));
+                Product savedProduct = productService.createProduct(toEntity(request));
 
                 return ResponseEntity
                                 .status(HttpStatus.CREATED)
                                 .body(ProductResponse.from(savedProduct));
+        }
+
+        // UPLOAD PRODUCT IMAGE TO CLOUDINARY
+        @PostMapping(value = "/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ResponseEntity<Map<String, String>> uploadImage(
+                        @RequestParam("file") MultipartFile file) {
+
+                try {
+                        String imageUrl = imageStorageService.storeImage(file);
+
+                        return ResponseEntity.ok(
+                                        Map.of(
+                                                        "message", "Image uploaded successfully",
+                                                        "imageUrl", imageUrl));
+
+                } catch (IllegalArgumentException exception) {
+
+                        return ResponseEntity.badRequest().body(
+                                        Map.of("message", exception.getMessage()));
+
+                } catch (Exception exception) {
+
+                        // Log the real cause so upload failures can be debugged
+                        log.error("Image upload failed", exception);
+
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                                        Map.of("message", "Image upload failed. Please try again."));
+                }
         }
 
         // UPDATE product
@@ -210,12 +245,12 @@ public class AdminProductController {
                         @PathVariable Long id,
                         @Valid @RequestBody ProductRequest request) {
 
-                Product updatedProduct = productService.updateProduct(
-                                id,
-                                toEntity(request));
+                // NOTE: ProductService.updateProduct should copy fields onto the
+                // existing managed entity rather than saving this new instance,
+                // so createdAt/active/deleted are preserved.
+                Product updatedProduct = productService.updateProduct(id, toEntity(request));
 
-                return ResponseEntity.ok(
-                                ProductResponse.from(updatedProduct));
+                return ResponseEntity.ok(ProductResponse.from(updatedProduct));
         }
 
         // ENABLE / DISABLE product
@@ -237,8 +272,7 @@ public class AdminProductController {
 
                 Product updatedProduct = productRepository.save(product);
 
-                return ResponseEntity.ok(
-                                ProductResponse.from(updatedProduct));
+                return ResponseEntity.ok(ProductResponse.from(updatedProduct));
         }
 
         // SOFT DELETE product
@@ -258,7 +292,6 @@ public class AdminProductController {
 
                 Product restoredProduct = productService.restoreProduct(id);
 
-                return ResponseEntity.ok(
-                                ProductResponse.from(restoredProduct));
+                return ResponseEntity.ok(ProductResponse.from(restoredProduct));
         }
 }

@@ -143,6 +143,29 @@ public class CouponService {
         return toResponse(coupon, result);
     }
 
+    // Release coupon usage when an order is cancelled.
+    @Transactional
+    public void releaseCouponRedemption(String couponCode) {
+
+        if (couponCode == null || couponCode.isBlank()) {
+            return;
+        }
+
+        Coupon coupon = couponRepository
+                .findByCodeForUpdate(couponCode.trim())
+                .orElse(null);
+
+        if (coupon == null) {
+            return;
+        }
+
+        // Prevent the usage count from becoming negative.
+        if (coupon.getUsageCount() > 0) {
+            coupon.setUsageCount(coupon.getUsageCount() - 1);
+            couponRepository.save(coupon);
+        }
+    }
+
     // Validate coupon rules and calculate discount.
     private ValidationResult validateCoupon(
             Coupon coupon,
