@@ -418,10 +418,10 @@ function Home() {
                     </button>
 
 
-                    <a href="#home" className="sd-logo" aria-label="MADY Basket home">
+                    <a href="#home" className="sd-logo" aria-label="Sneha's Denim home">
                         <img
                             src={logo}
-                            alt="MADY Basket"
+                            alt="Sneha's Denim"
                             className="sd-logo-image"
                         />
                     </a>
@@ -433,15 +433,25 @@ function Home() {
                                 onMouseEnter={() => !isMobile && setOpenMenu(dept)}
                                 onMouseLeave={() => !isMobile && setOpenMenu(null)}
                             >
-                                <button
-                                    className="sd-nav-link"
-                                    aria-haspopup="true"
-                                    aria-expanded={openMenu === dept}
-                                    onClick={() => (isMobile ? toggleDept(dept) : pick(dept))}
-                                >
-                                    {dept}
-                                    {isMobile && <ChevronDown size={18} />}
-                                </button>
+                                <div className="sd-nav-link-row">
+                                    <button
+                                        className="sd-nav-link"
+                                        aria-label={`Shop ${dept} collection`}
+                                        onClick={() => pick(dept)}
+                                    >
+                                        {dept}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="sd-nav-expand"
+                                        aria-label={`${openMenu === dept ? "Close" : "Open"} ${dept} categories`}
+                                        aria-haspopup="true"
+                                        aria-expanded={openMenu === dept}
+                                        onClick={() => toggleDept(dept)}
+                                    >
+                                        <ChevronDown size={17} />
+                                    </button>
+                                </div>
 
                                 <div className="sd-mega">
                                     {menuGroups(dept).length === 0 ? (
@@ -855,11 +865,11 @@ function Home() {
                     {/* Brand section */}
                     <div className="sd-footer-brand">
                         <a href="#home" className="sd-footer-logo">
-                            <img src={logo} alt="MADY Basket" />
+                            <img src={logo} alt="Sneha's Denim" />
                         </a>
 
                         <p>
-                            Discover your everyday style with MADY Basket.
+                            Discover your everyday style with Sneha's Denim.
                             Quality products, great value and a shopping
                             experience made simple.
                         </p>
@@ -924,7 +934,7 @@ function Home() {
                 <div className="sd-footer-bottom">
                     <div className="sd-wrap sd-footer-bottom-inner">
                         <span>
-                            © {new Date().getFullYear()} MADY Basket. All rights reserved.
+                            © {new Date().getFullYear()} Sneha's Denim. All rights reserved.
                         </span>
 
                         <span className="sd-footer-tagline">
