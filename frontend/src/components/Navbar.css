@@ -1,28 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap");
 
 :root {
-    --sd-ink: #191919;
-    --sd-cream: #f8f6f1;
-    --sd-white: #ffffff;
-    --sd-gold: #b69a68;
-    --sd-gold-deep: #8f764a;
-    /* darker gold for text: passes contrast on white */
-    --sd-border: #e9e4da;
-    --sd-wa: #25d366;
-    --sd-wa-deep: #1da851;
-    --sd-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --sdn-ink: #191919;
+    --sdn-cream: #f8f6f1;
+    --sdn-white: #ffffff;
+    --sdn-gold: #b69a68;
+    --sdn-gold-deep: #8f764a;
+    --sdn-border: #e9e4da;
+    --sdn-wa: #25d366;
+    --sdn-wa-deep: #1da851;
+    --sdn-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* ---------- Announcement bar ---------- */
+/* ANNOUNCEMENT */
 
-.sd-announcement {
+.sdn-announcement {
     min-height: 34px;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 7px 14px;
-    background: var(--sd-ink);
-    color: var(--sd-white);
+    background: var(--sdn-ink);
+    color: var(--sdn-white);
     font-family: "Jost", system-ui, sans-serif;
     font-size: 11px;
     font-weight: 500;
@@ -31,7 +30,7 @@
     text-align: center;
 }
 
-.sd-announcement p {
+.sdn-announcement p {
     margin: 0;
     display: flex;
     align-items: center;
@@ -40,31 +39,36 @@
     gap: 6px 14px;
 }
 
-.sd-announcement span {
-    color: var(--sd-gold);
+.sdn-announcement span {
+    color: var(--sdn-gold);
     font-size: 9px;
 }
 
-/* ---------- Header ---------- */
+/* HEADER */
 
-.sd-header {
+.sdn-header {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid var(--sd-border);
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--sdn-border);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
     backdrop-filter: saturate(160%) blur(16px);
     font-family: "Jost", system-ui, sans-serif;
-    transition: box-shadow 0.35s var(--sd-ease), background 0.35s var(--sd-ease);
+    transition:
+        box-shadow 0.35s var(--sdn-ease),
+        background 0.35s var(--sdn-ease);
 }
 
-.sd-header.is-scrolled {
-    background: rgba(255, 255, 255, 0.97);
+.sdn-header.is-scrolled {
+    background: rgba(255, 255, 255, 0.98);
     box-shadow: 0 10px 30px -18px rgba(25, 25, 25, 0.25);
 }
 
-.sd-nav {
+.sdn-nav {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 1440px;
     min-height: 92px;
     margin: 0 auto;
@@ -73,57 +77,60 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 32px;
-    transition: min-height 0.35s var(--sd-ease);
+    transition: min-height 0.35s var(--sdn-ease);
 }
 
-.sd-header.is-scrolled .sd-nav {
+.sdn-header.is-scrolled .sdn-nav {
     min-height: 72px;
 }
 
-/* ---------- Logo ---------- */
+/* LOGO */
 
-.sd-logo {
+.sdn-logo {
     width: 160px;
     display: flex;
     align-items: center;
     justify-self: start;
+    text-decoration: none;
     outline-offset: 6px;
 }
 
-.sd-logo img {
+.sdn-logo img {
+    display: block;
     width: 100%;
     height: 66px;
     object-fit: contain;
     object-position: left center;
-    transition: height 0.35s var(--sd-ease);
+    transition: height 0.35s var(--sdn-ease);
 }
 
-.sd-header.is-scrolled .sd-logo img {
+.sdn-header.is-scrolled .sdn-logo img {
     height: 52px;
 }
 
-/* ---------- Desktop links ---------- */
+/* DESKTOP NAVIGATION */
 
-.sd-nav-links {
+.sdn-nav-links {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: clamp(26px, 3.2vw, 52px);
 }
 
-.sd-nav-links a {
+.sdn-nav-links a {
     position: relative;
     padding: 12px 0;
-    color: var(--sd-ink);
+    color: var(--sdn-ink);
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.25s ease;
 }
 
-.sd-nav-links a::after {
+.sdn-nav-links a::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -131,31 +138,32 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--sd-gold);
+    background: var(--sdn-gold);
     transform: translateX(-50%) scale(0);
-    transition: transform 0.3s var(--sd-ease);
+    transition: transform 0.3s var(--sdn-ease);
 }
 
-.sd-nav-links a:hover,
-.sd-nav-links a.is-active {
-    color: var(--sd-gold-deep);
+.sdn-nav-links a:hover,
+.sdn-nav-links a.is-active {
+    color: var(--sdn-gold-deep);
 }
 
-.sd-nav-links a:hover::after,
-.sd-nav-links a.is-active::after {
+.sdn-nav-links a:hover::after,
+.sdn-nav-links a.is-active::after {
     transform: translateX(-50%) scale(1);
 }
 
-/* ---------- Actions & buttons ---------- */
+/* ACTIONS */
 
-.sd-actions {
+.sdn-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
 }
 
-.sd-btn {
+.sdn-btn {
+    box-sizing: border-box;
     min-height: 46px;
     padding: 0 24px;
     display: inline-flex;
@@ -164,7 +172,7 @@
     gap: 10px;
     border: 1px solid transparent;
     border-radius: 999px;
-    font-family: inherit;
+    font-family: "Jost", system-ui, sans-serif;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -172,204 +180,232 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.3s var(--sd-ease), color 0.3s var(--sd-ease),
-        border-color 0.3s var(--sd-ease), transform 0.3s var(--sd-ease);
+    transition:
+        background 0.3s var(--sdn-ease),
+        color 0.3s var(--sdn-ease),
+        border-color 0.3s var(--sdn-ease),
+        transform 0.3s var(--sdn-ease);
 }
 
-.sd-btn:active {
+.sdn-btn:active {
     transform: scale(0.97);
 }
 
-.sd-btn-solid {
-    background: var(--sd-ink);
-    border-color: var(--sd-ink);
-    color: var(--sd-white);
+.sdn-btn-solid {
+    background: var(--sdn-ink);
+    border-color: var(--sdn-ink);
+    color: var(--sdn-white);
 }
 
-.sd-btn-solid:hover {
-    background: var(--sd-gold);
-    border-color: var(--sd-gold);
-    color: var(--sd-ink);
+.sdn-btn-solid:hover {
+    background: var(--sdn-gold);
+    border-color: var(--sdn-gold);
+    color: var(--sdn-ink);
 }
 
-.sd-btn-outline {
-    background: transparent;
-    border-color: var(--sd-border);
-    color: var(--sd-ink);
-}
-
-.sd-btn-outline:hover {
-    background: var(--sd-cream);
-    border-color: var(--sd-gold);
-}
-
-.sd-btn-icon {
+.sdn-btn-icon {
     width: 46px;
     padding: 0;
 }
 
-/* WhatsApp: brand green, white glyph */
-.sd-btn-whatsapp {
-    background: var(--sd-wa);
-    border-color: var(--sd-wa);
-    color: var(--sd-white);
+.sdn-btn-whatsapp {
+    background: var(--sdn-wa);
+    border-color: var(--sdn-wa);
+    color: var(--sdn-white);
 }
 
-.sd-btn-whatsapp:hover {
-    background: var(--sd-wa-deep);
-    border-color: var(--sd-wa-deep);
-    color: var(--sd-white);
+.sdn-btn-whatsapp:hover {
+    background: var(--sdn-wa-deep);
+    border-color: var(--sdn-wa-deep);
+    color: var(--sdn-white);
     box-shadow: 0 8px 20px -8px rgba(37, 211, 102, 0.7);
 }
 
-.sd-btn-block {
+.sdn-btn-block {
     width: 100%;
     min-height: 54px;
 }
 
-/* ---------- Menu button (mobile only) ---------- */
+/* MOBILE MENU BUTTON */
 
-.sd-menu-btn {
+.sdn-menu-btn {
     display: none;
     width: 46px;
     height: 46px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--sd-border);
+    border: 1px solid var(--sdn-border);
     border-radius: 50%;
-    background: var(--sd-cream);
-    color: var(--sd-ink);
+    background: var(--sdn-cream);
+    color: var(--sdn-ink);
     cursor: pointer;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease;
 }
 
-.sd-menu-btn:hover {
-    border-color: var(--sd-gold);
+.sdn-menu-btn:hover {
+    border-color: var(--sdn-gold);
+    background: #f0eadf;
 }
 
-/* ---------- Mobile drawer (hidden on desktop) ---------- */
+/* MOBILE NAVIGATION - HIDDEN BY DEFAULT */
 
-.sd-mobile-nav,
-.sd-backdrop {
+.sdn-mobile-nav,
+.sdn-backdrop {
     display: none;
 }
 
-/* ---------- Keyboard focus ---------- */
+/* ACCESSIBILITY */
 
-.sd-header a:focus-visible,
-.sd-header button:focus-visible {
-    outline: 2px solid var(--sd-gold-deep);
+.sdn-header a:focus-visible,
+.sdn-header button:focus-visible {
+    outline: 2px solid var(--sdn-gold-deep);
     outline-offset: 3px;
 }
 
-/* ---------- Tablet & mobile ---------- */
+/* TABLET AND MOBILE */
 
 @media (max-width: 960px) {
-    .sd-nav {
+
+    .sdn-nav {
         min-height: 76px;
         padding: 8px 20px;
         grid-template-columns: 1fr auto;
         gap: 14px;
     }
 
-    .sd-header.is-scrolled .sd-nav {
+    .sdn-header.is-scrolled .sdn-nav {
         min-height: 66px;
     }
 
-    .sd-logo {
+    .sdn-logo {
         width: 132px;
     }
 
-    .sd-logo img {
+    .sdn-logo img {
         height: 54px;
     }
 
-    .sd-header.is-scrolled .sd-logo img {
+    .sdn-header.is-scrolled .sdn-logo img {
         height: 46px;
     }
 
-    .sd-nav-links,
-    .sd-actions .sd-btn-icon {
+    .sdn-nav-links {
         display: none;
     }
 
-    .sd-menu-btn {
+    .sdn-actions {
+        gap: 9px;
+    }
+
+    /* Hide WhatsApp icon in header on mobile.
+       WhatsApp is available inside the opened drawer. */
+
+    .sdn-actions .sdn-btn-icon {
+        display: none;
+    }
+
+    .sdn-actions .sdn-btn-solid {
+        min-height: 44px;
+        padding: 0 16px;
+    }
+
+    .sdn-menu-btn {
         display: inline-flex;
     }
 
-    .sd-actions .sd-btn-solid {
-        min-height: 44px;
-        padding: 0 18px;
-    }
+    /* BACKDROP */
 
-    .sd-backdrop {
+    .sdn-backdrop {
         display: block;
         position: fixed;
         inset: 0;
-        z-index: -1;
-        background: rgba(25, 25, 25, 0.4);
+        z-index: 1;
+        background: rgba(25, 25, 25, 0.42);
         opacity: 0;
         visibility: hidden;
-        transition: opacity 0.35s var(--sd-ease), visibility 0.35s;
+        pointer-events: none;
+        transition:
+            opacity 0.35s var(--sdn-ease),
+            visibility 0.35s;
     }
 
-    .sd-backdrop.is-open {
+    .sdn-backdrop.is-open {
         opacity: 1;
         visibility: visible;
+        pointer-events: auto;
     }
 
-    .sd-mobile-nav {
+    /* MOBILE DRAWER */
+
+    .sdn-mobile-nav {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         position: absolute;
         top: 100%;
         left: 0;
         right: 0;
+        z-index: 2;
         max-height: calc(100dvh - 120px);
         overflow-y: auto;
-        padding: 8px 24px 28px;
-        background: var(--sd-white);
-        border-top: 1px solid var(--sd-border);
+        overscroll-behavior: contain;
+        padding: 10px 24px 28px;
+        background: var(--sdn-white);
+        border-top: 1px solid var(--sdn-border);
         box-shadow: 0 28px 40px -20px rgba(25, 25, 25, 0.25);
         opacity: 0;
         visibility: hidden;
+        pointer-events: none;
         transform: translateY(-10px);
-        transition: opacity 0.3s var(--sd-ease), transform 0.3s var(--sd-ease),
+        transition:
+            opacity 0.3s var(--sdn-ease),
+            transform 0.3s var(--sdn-ease),
             visibility 0.3s;
     }
 
-    .sd-mobile-nav.is-open {
+    .sdn-mobile-nav.is-open {
         opacity: 1;
         visibility: visible;
+        pointer-events: auto;
         transform: translateY(0);
     }
 
-    .sd-mobile-links a {
+    .sdn-mobile-links {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sdn-mobile-links a {
         min-height: 60px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid var(--sd-border);
-        color: var(--sd-ink);
+        border-bottom: 1px solid var(--sdn-border);
+        color: var(--sdn-ink);
         font-size: 15px;
         font-weight: 500;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         text-decoration: none;
-        transition: color 0.25s ease, padding-left 0.25s var(--sd-ease);
+        transition:
+            color 0.25s ease,
+            padding-left 0.25s var(--sdn-ease);
     }
 
-    .sd-mobile-links a svg {
-        color: var(--sd-gold);
+    .sdn-mobile-links a svg {
+        color: var(--sdn-gold);
     }
 
-    .sd-mobile-links a:hover,
-    .sd-mobile-links a.is-active {
-        color: var(--sd-gold-deep);
+    .sdn-mobile-links a:hover,
+    .sdn-mobile-links a.is-active {
+        color: var(--sdn-gold-deep);
         padding-left: 6px;
     }
 
-    .sd-mobile-actions {
+    .sdn-mobile-actions {
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -377,50 +413,76 @@
     }
 }
 
+/* SMALL PHONES */
+
 @media (max-width: 560px) {
-    .sd-announcement {
+
+    .sdn-announcement {
         min-height: 30px;
         padding: 6px 8px;
         font-size: 9px;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.12em;
     }
 
-    .sd-nav {
+    .sdn-announcement p {
+        gap: 4px 8px;
+    }
+
+    .sdn-nav {
         min-height: 68px;
-        padding-inline: 14px;
+        padding: 8px 14px;
+        gap: 8px;
     }
 
-    .sd-logo {
+    .sdn-logo {
         width: 116px;
     }
 
-    .sd-logo img {
+    .sdn-logo img {
         height: 48px;
     }
 
-    /* Header shop button collapses to an icon; full button lives in the drawer */
-    .sd-actions .sd-btn-solid {
+    .sdn-header.is-scrolled .sdn-logo img {
+        height: 44px;
+    }
+
+    .sdn-actions {
+        gap: 8px;
+    }
+
+    .sdn-actions .sdn-btn-solid {
         width: 44px;
+        min-height: 44px;
         padding: 0;
     }
 
-    .sd-actions .sd-btn-label {
+    .sdn-actions .sdn-btn-label {
         display: none;
     }
 
-    .sd-mobile-nav {
-        padding-inline: 18px;
+    .sdn-menu-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .sdn-mobile-nav {
+        padding: 8px 18px 24px;
+    }
+
+    .sdn-mobile-links a {
+        min-height: 56px;
+        font-size: 14px;
     }
 }
 
-/* ---------- Reduced motion ---------- */
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .sd-header,
-    .sd-header *,
-    .sd-mobile-nav,
-    .sd-backdrop {
+    .sdn-header,
+    .sdn-header *,
+    .sdn-mobile-nav,
+    .sdn-backdrop {
         transition: none !important;
         animation: none !important;
     }

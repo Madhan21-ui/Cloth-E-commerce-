@@ -479,7 +479,7 @@ const OrderSuccess = () => {
 
                     <button
                         className="order-success-shopping"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/shop')}
                     >
                         <ShoppingBag size={18} />
                         Continue Shopping

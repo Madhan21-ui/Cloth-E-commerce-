@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, ShoppingBag, ArrowUpRight } from "lucide-react";
@@ -6,7 +7,8 @@ import "./Navbar.css";
 import logo from "../assets/images/logo-4.png";
 
 const WHATSAPP_NUMBER = "919000000000";
-const WHATSAPP_MESSAGE = "Hi Sneha's Denim, I'd like to know more about your collection.";
+const WHATSAPP_MESSAGE =
+    "Hi Sneha's Denim, I'd like to know more about your collection.";
 
 const navLinks = [
     { label: "Home", href: "/denim" },
@@ -19,8 +21,6 @@ const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     WHATSAPP_MESSAGE
 )}`;
 
-
-// Official WhatsApp glyph (lucide-react has no brand icons)
 const WhatsAppIcon = ({ size = 20 }) => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -35,36 +35,50 @@ const WhatsAppIcon = ({ size = 20 }) => (
     </svg>
 );
 
-const linkClass = ({ isActive }) => (isActive ? "is-active" : "");
+const linkClass = ({ isActive }) =>
+    isActive ? "is-active" : "";
 
 const Navbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+
     const location = useLocation();
 
     const closeMenu = () => setMenuOpen(false);
 
-    // Close the menu whenever the route changes
     useEffect(() => {
         setMenuOpen(false);
     }, [location.pathname]);
 
-    // Compact header once the page is scrolled
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 12);
+        const onScroll = () => {
+            setScrolled(window.scrollY > 12);
+        };
+
         onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
+
+        window.addEventListener("scroll", onScroll, {
+            passive: true,
+        });
+
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+        };
     }, []);
 
-    // Lock page scroll and allow Escape to close while the menu is open
     useEffect(() => {
         if (!menuOpen) return undefined;
 
         const previousOverflow = document.body.style.overflow;
+
         document.body.style.overflow = "hidden";
 
-        const onKeyDown = (e) => e.key === "Escape" && setMenuOpen(false);
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setMenuOpen(false);
+            }
+        };
+
         window.addEventListener("keydown", onKeyDown);
 
         return () => {
@@ -73,17 +87,25 @@ const Navbar = () => {
         };
     }, [menuOpen]);
 
-    // Reset the menu if the window grows to desktop width
     useEffect(() => {
-        const mq = window.matchMedia("(min-width: 961px)");
-        const onChange = (e) => e.matches && setMenuOpen(false);
-        mq.addEventListener("change", onChange);
-        return () => mq.removeEventListener("change", onChange);
+        const mediaQuery = window.matchMedia("(min-width: 961px)");
+
+        const onChange = (event) => {
+            if (event.matches) {
+                setMenuOpen(false);
+            }
+        };
+
+        mediaQuery.addEventListener("change", onChange);
+
+        return () => {
+            mediaQuery.removeEventListener("change", onChange);
+        };
     }, []);
 
     return (
         <>
-            <div className="sd-announcement">
+            <div className="sdn-announcement">
                 <p>
                     Welcome to Sneha's Denim
                     <span aria-hidden="true">✦</span>
@@ -91,18 +113,25 @@ const Navbar = () => {
                 </p>
             </div>
 
-            <header className={`sd-header ${scrolled ? "is-scrolled" : ""}`}>
-                <div className="sd-nav">
+            <header
+                className={`sdn-header ${scrolled ? "is-scrolled" : ""
+                    }`}
+            >
+                <div className="sdn-nav">
+
                     <Link
                         to="/denim"
-                        className="sd-logo"
+                        className="sdn-logo"
                         onClick={closeMenu}
                         aria-label="Sneha's Denim – home"
                     >
                         <img src={logo} alt="Sneha's Denim" />
                     </Link>
 
-                    <nav className="sd-nav-links" aria-label="Main navigation">
+                    <nav
+                        className="sdn-nav-links"
+                        aria-label="Main navigation"
+                    >
                         {navLinks.map((link) => (
                             <NavLink
                                 key={link.label}
@@ -115,10 +144,11 @@ const Navbar = () => {
                         ))}
                     </nav>
 
-                    <div className="sd-actions">
+                    <div className="sdn-actions">
+
                         <a
                             href={whatsappUrl}
-                            className="sd-btn sd-btn-icon sd-btn-whatsapp"
+                            className="sdn-btn sdn-btn-icon sdn-btn-whatsapp"
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Chat with us on WhatsApp"
@@ -127,37 +157,59 @@ const Navbar = () => {
                             <WhatsAppIcon size={22} />
                         </a>
 
-                        <Link to="/shop" className="sd-btn sd-btn-solid" onClick={closeMenu}>
-                            <ShoppingBag size={17} strokeWidth={1.75} />
-                            <span className="sd-btn-label">Shop now</span>
+                        <Link
+                            to="/shop"
+                            className="sdn-btn sdn-btn-solid"
+                            onClick={closeMenu}
+                        >
+                            <ShoppingBag
+                                size={17}
+                                strokeWidth={1.75}
+                            />
+                            <span className="sdn-btn-label">
+                                Shop now
+                            </span>
                         </Link>
 
                         <button
                             type="button"
-                            className="sd-menu-btn"
-                            onClick={() => setMenuOpen((open) => !open)}
-                            aria-label={menuOpen ? "Close menu" : "Open menu"}
+                            className="sdn-menu-btn"
+                            onClick={() =>
+                                setMenuOpen((open) => !open)
+                            }
+                            aria-label={
+                                menuOpen ? "Close menu" : "Open menu"
+                            }
                             aria-expanded={menuOpen}
-                            aria-controls="sd-mobile-nav"
+                            aria-controls="sdn-mobile-nav"
                         >
-                            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+                            {menuOpen ? (
+                                <X size={22} />
+                            ) : (
+                                <Menu size={22} />
+                            )}
                         </button>
+
                     </div>
                 </div>
 
                 <div
-                    className={`sd-backdrop ${menuOpen ? "is-open" : ""}`}
+                    className={`sdn-backdrop ${menuOpen ? "is-open" : ""
+                        }`}
                     onClick={closeMenu}
                     aria-hidden="true"
                 />
 
                 <nav
-                    id="sd-mobile-nav"
-                    className={`sd-mobile-nav ${menuOpen ? "is-open" : ""}`}
+                    id="sdn-mobile-nav"
+                    className={`sdn-mobile-nav ${menuOpen ? "is-open" : ""
+                        }`}
                     aria-label="Mobile navigation"
                     aria-hidden={!menuOpen}
+                    inert={!menuOpen}
                 >
-                    <div className="sd-mobile-links">
+                    <div className="sdn-mobile-links">
+
                         {navLinks.map((link) => (
                             <NavLink
                                 key={link.label}
@@ -165,37 +217,41 @@ const Navbar = () => {
                                 end={link.href === "/denim"}
                                 onClick={closeMenu}
                                 className={linkClass}
-                                tabIndex={menuOpen ? 0 : -1}
                             >
                                 {link.label}
-                                <ArrowUpRight size={16} strokeWidth={1.5} />
+                                <ArrowUpRight
+                                    size={16}
+                                    strokeWidth={1.5}
+                                />
                             </NavLink>
                         ))}
+
                     </div>
 
-                    <div className="sd-mobile-actions">
+                    <div className="sdn-mobile-actions">
+
                         <Link
                             to="/shop"
-                            className="sd-btn sd-btn-solid sd-btn-block"
+                            className="sdn-btn sdn-btn-solid sdn-btn-block"
                             onClick={closeMenu}
-                            tabIndex={menuOpen ? 0 : -1}
                         >
-                            <ShoppingBag size={17} strokeWidth={1.75} />
+                            <ShoppingBag size={17} />
                             Shop now
                         </Link>
 
                         <a
                             href={whatsappUrl}
-                            className="sd-btn sd-btn-whatsapp sd-btn-block"
+                            className="sdn-btn sdn-btn-whatsapp sdn-btn-block"
                             target="_blank"
                             rel="noopener noreferrer"
-                            tabIndex={menuOpen ? 0 : -1}
                         >
                             <WhatsAppIcon size={20} />
                             Chat on WhatsApp
                         </a>
+
                     </div>
                 </nav>
+
             </header>
         </>
     );

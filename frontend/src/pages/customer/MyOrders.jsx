@@ -788,7 +788,7 @@ function MyOrders() {
             <Package size={52} />
             <h2>No orders yet</h2>
             <p>Your orders will show up here once you buy something.</p>
-            <button className="sdo-btn" onClick={() => navigate('/')}>
+            <button className="sdo-btn" onClick={() => navigate('/shop')}>
               <ShoppingBag size={16} />
               Start shopping
             </button>
