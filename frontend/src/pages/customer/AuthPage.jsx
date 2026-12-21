@@ -297,7 +297,7 @@ function AuthPage() {
         e.preventDefault();
         try {
             await dispatch(login(loginData)).unwrap();
-            navigate('/');
+            navigate('/shop');
         } catch (error) {
             console.error('Login failed:', error);
         }
@@ -307,7 +307,7 @@ function AuthPage() {
         e.preventDefault();
         try {
             await dispatch(register(registerData)).unwrap();
-            navigate('/');
+            navigate('/shop');
         } catch (error) {
             console.error('Registration failed:', error);
         }
