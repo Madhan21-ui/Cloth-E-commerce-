@@ -7,13 +7,29 @@ const register = async (userData) => {
 };
 
 const login = async (userData) => {
-    const response = await api.post('/auth/login', userData);
-    return response.data;
+    const start = performance.now();
+
+    try {
+        const response = await api.post('/auth/login', userData);
+
+        console.log(
+            `Login API completed in ${(performance.now() - start).toFixed(0)} ms`
+        );
+
+        return response.data;
+    } catch (error) {
+        console.error(
+            `Login API failed after ${(performance.now() - start).toFixed(0)} ms`,
+            error.response?.data || error.message
+        );
+
+        throw error;
+    }
 };
 
 const authService = {
     register,
-    login,
+    login
 };
 
 export default authService;
