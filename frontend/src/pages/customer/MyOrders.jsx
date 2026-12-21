@@ -747,7 +747,7 @@ function MyOrders() {
       <style>{STYLES}</style>
       <div className="sdo-banner">
         <div className="sdo-wrap">
-          <button className="sdo-back" onClick={() => navigate('/')}>
+          <button className="sdo-back" onClick={() => navigate('/shop')}>
             <ArrowLeft size={18} />
             Back to shop
           </button>
