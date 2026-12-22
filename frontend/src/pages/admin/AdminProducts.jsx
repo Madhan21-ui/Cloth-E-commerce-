@@ -1554,26 +1554,7 @@ function AdminProducts() {
                                         </div>
                                     )}
 
-                                    <label htmlFor="ap-image-url">Or add an image by URL</label>
-                                    <div className="ap-upload-row">
-                                        <input
-                                            id="ap-image-url"
-                                            name="imageUrl"
-                                            value={form.imageUrl}
-                                            onChange={handleFormChange}
-                                            placeholder="https://example.com/product.jpg or /uploads/products/..."
-                                            style={{ flex: 1 }}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="ap-upload-select-btn"
-                                            onClick={handleAddImageUrl}
-                                            disabled={!form.imageUrl.trim()}
-                                        >
-                                            <Plus size={15} /> Add
-                                        </button>
-                                    </div>
-
+                                    
                                     {galleryImages.length > 0 && (
                                         <div className="ap-gallery">
                                             {galleryImages.map((url, index) => (
