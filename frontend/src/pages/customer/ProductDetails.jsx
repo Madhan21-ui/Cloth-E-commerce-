@@ -863,12 +863,15 @@ function ProductDetails() {
                         </div>
 
                         {/* ACTION BUTTONS */}
+                        <div className="pd-divider" />
+
+                        {/* ACTION BUTTONS */}
                         <div className="pd-actions">
 
                             <button
                                 className={`pd-add-cart ${cartAdded || isSelectedSizeInCart
-                                    ? "cart-added"
-                                    : ""
+                                        ? "cart-added"
+                                        : ""
                                     }`}
                                 onClick={handleAddToCart}
                                 disabled={
@@ -889,10 +892,7 @@ function ProductDetails() {
                                     </>
                                 ) : isSelectedSizeInCart || cartAdded ? (
                                     <>
-                                        <Check
-                                            size={20}
-                                            className="cart-success-icon"
-                                        />
+                                        <Check size={20} />
                                         ADDED TO BAG
                                     </>
                                 ) : (
@@ -904,27 +904,30 @@ function ProductDetails() {
                             </button>
 
                             <button
-                                className={
-                                    isWishlisted
-                                        ? "pd-wishlist active"
-                                        : "pd-wishlist"
-                                }
+                                className="pd-wishlist"
                                 onClick={handleWishlist}
                                 disabled={savingWishlist}
                             >
                                 <Heart
                                     size={19}
-                                    fill={
-                                        isWishlisted
-                                            ? "currentColor"
-                                            : "none"
-                                    }
+                                    fill={isWishlisted ? "currentColor" : "none"}
                                 />
                                 WISHLIST
                             </button>
-                        </div>
 
-                        <div className="pd-divider" />
+                            {(cartAdded || isSelectedSizeInCart) && (
+                                <button
+                                    type="button"
+                                    className="pd-go-to-bag"
+                                    onClick={() => navigate("/my-cart")}
+                                >
+                                    <ShoppingBag size={19} />
+                                    GO TO BAG
+                                    <ChevronRight size={18} />
+                                </button>
+                            )}
+
+                        </div>
 
                         {/* BENEFITS */}
                         <div className="pd-benefits">

@@ -338,7 +338,7 @@ const Checkout = () => {
     }, [dispatch]);
 
     // Delivery is always ₹10, regardless of the coupon.
-    const deliveryCharge = 10;
+    const deliveryCharge = items.length > 0 ? 10 : 0;
 
     const numericSubtotal = Number(subtotal) || 0;
     const numericMixMatchDiscount = Number(mixMatchDiscount) || 0;
@@ -622,18 +622,27 @@ const Checkout = () => {
                             {items.map((item) => (
                                 <div className="checkout-product" key={item.id}>
                                     <img
-                                        src={item.imageUrl}
-                                        alt={item.productName}
+                                        src={
+                                            item.imageUrl?.startsWith("http")
+                                                ? item.imageUrl
+                                                : `${import.meta.env.VITE_API_URL?.replace("/api/v1", "") || "http://localhost:8080"}${item.imageUrl || ""}`
+                                        }
+                                        alt={item.productName || "Product"}
                                         onError={(event) => {
-                                            event.currentTarget.style.display = 'none';
+                                            event.currentTarget.onerror = null;
+                                            event.currentTarget.src = "/images/product-placeholder.png";
                                         }}
                                     />
 
                                     <div className="checkout-product-info">
                                         <strong>{item.productName}</strong>
+
+                                        {item.selectedSize && (
+                                            <p>Size: <strong>{item.selectedSize}</strong></p>
+                                        )}
+
                                         <p>Quantity: {item.quantity}</p>
                                     </div>
-
                                     <strong>
                                         ₹{Number(item.subtotal).toFixed(2)}
                                     </strong>

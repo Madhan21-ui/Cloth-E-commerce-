@@ -2,7 +2,8 @@
 
 /* Sneha's Denim storefront
    1. Base  2. Header  3. Hero  4. Shop  5. Cards  6. Story, news, footer
-   7. Responsive: 1180 / 1024 / 640 / 380 */
+   7. Responsive: 1180 / 1024 / 640 / 380
+   8. Desktop header  9. Desktop layout lock  10. Mobile header */
 
 /* ===== 1. BASE ===== */
 .sd {
@@ -1925,5 +1926,72 @@
     .sd .sd-header .sd-search {
         flex: 1 1 200px;
         width: auto;
+    }
+}
+
+/* ===== 10. MOBILE HEADER ===== */
+@media (max-width: 1024px) {
+    .sd .sd-header .sd-head-row {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+    }
+
+    .sd .sd-header .sd-logo {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    /* account, wishlist and bag side by side */
+    .sd .sd-header .sd-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px;
+        width: auto !important;
+        height: auto !important;
+        flex: 0 0 auto !important;
+        margin-left: auto !important;
+    }
+
+    .sd .sd-header .sd-actions>.sd-profile,
+    .sd .sd-header .sd-actions>.sd-icon-btn,
+    .sd .sd-header .sd-profile>.sd-icon-btn {
+        display: grid !important;
+        place-items: center;
+        flex: 0 0 38px !important;
+        width: 38px !important;
+        height: 40px !important;
+        margin: 0 !important;
+    }
+
+    .sd .sd-header .sd-search {
+        order: 10;
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: none;
+        margin: 4px 0 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .sd .sd-header .sd-head-row {
+        gap: 4px;
+        padding-inline: 8px;
+    }
+
+    .sd .sd-header .sd-actions {
+        gap: 1px;
+    }
+
+    .sd .sd-header .sd-actions>.sd-profile,
+    .sd .sd-header .sd-actions>.sd-icon-btn,
+    .sd .sd-header .sd-profile>.sd-icon-btn {
+        flex-basis: 34px !important;
+        width: 34px !important;
     }
 }

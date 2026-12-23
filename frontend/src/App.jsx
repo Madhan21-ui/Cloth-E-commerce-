@@ -19,6 +19,7 @@ import OrderSuccess from "./pages/customer/OrderSuccess";
 import OrderDetails from "./pages/customer/OrderDetails";
 import AuthPage from "./pages/customer/AuthPage";
 import ProductDetails from "./pages/customer/ProductDetails";
+import Shop from "./pages/customer/Shop";
 // Admin pages
 import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -47,7 +48,7 @@ function App() {
 
       {/* Existing shopping homepage keeps its own header and footer */}
       <Route path="/shop" element={<Home />} />
-      <Route path="/shop" element={<Home />} />
+      <Route path="/shop/:department" element={<Shop />} />
       <Route path="/product/:productId" element={<ProductDetails />} />
       {/* Guest-only pages */}
       <Route element={<GuestRoute />}>

@@ -27,6 +27,7 @@ public class OrderService {
         private final UserRepository userRepository;
         private final ProductRepository productRepository;
         private final CouponService couponService;
+        private final ProductVariantRepository productVariantRepository;
 
         public OrderService(
                         OrderRepository orderRepository,
@@ -35,7 +36,8 @@ public class OrderService {
                         CartItemRepository cartItemRepository,
                         UserRepository userRepository,
                         ProductRepository productRepository,
-                        CouponService couponService) {
+                        CouponService couponService,
+                        ProductVariantRepository productVariantRepository) {
 
                 this.orderRepository = orderRepository;
                 this.addressRepository = addressRepository;
@@ -44,6 +46,7 @@ public class OrderService {
                 this.userRepository = userRepository;
                 this.productRepository = productRepository;
                 this.couponService = couponService;
+                this.productVariantRepository = productVariantRepository;
         }
 
         // CUSTOMER: Place order
@@ -101,8 +104,7 @@ public class OrderService {
                                         cartItem.getProduct().getId())
                                         .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-                        // Revalidate product status at checkout. The cart may have
-                        // been created before the product was disabled by an admin.
+                        // Revalidate product status at checkout.
                         if (!Boolean.TRUE.equals(product.getActive())) {
                                 throw new IllegalArgumentException(
                                                 product.getName() + " is unavailable. Coming soon!");
@@ -115,7 +117,19 @@ public class OrderService {
                                                 "Invalid product quantity for " + product.getName());
                         }
 
-                        int availableStock = product.getStockQuantity();
+                        ProductVariant variant = cartItem.getProductVariant();
+
+                        int availableStock;
+
+                        if (variant != null) {
+                                availableStock = variant.getStockQuantity() == null
+                                                ? 0
+                                                : variant.getStockQuantity();
+                        } else {
+                                availableStock = product.getStockQuantity() == null
+                                                ? 0
+                                                : product.getStockQuantity();
+                        }
 
                         if (availableStock <= 0) {
                                 throw new IllegalArgumentException(
@@ -125,7 +139,11 @@ public class OrderService {
                         if (availableStock < quantity) {
                                 throw new IllegalArgumentException(
                                                 "Only " + availableStock
-                                                                + " items available for " + product.getName());
+                                                                + " items available for "
+                                                                + product.getName()
+                                                                + (variant != null
+                                                                                ? " (Size: " + variant.getSize() + ")"
+                                                                                : ""));
                         }
 
                         BigDecimal unitPrice = product.getPrice();
@@ -138,6 +156,13 @@ public class OrderService {
                         OrderItem orderItem = new OrderItem();
                         orderItem.setOrder(order);
                         orderItem.setProductId(product.getId());
+
+                        orderItem.setProductVariantId(
+                                        variant != null ? variant.getId() : null);
+
+                        orderItem.setSelectedSize(
+                                        variant != null ? variant.getSize() : null);
+
                         orderItem.setProductName(product.getName());
                         orderItem.setProductSku(product.getSku());
                         orderItem.setProductImageUrl(product.getImageUrl());
@@ -147,25 +172,31 @@ public class OrderService {
 
                         orderItems.add(orderItem);
 
-                        // Reduce stock after checking availability.
-                        product.setStockQuantity(
-                                        product.getStockQuantity() - quantity);
+                        // Deduct stock from the selected size variant.
+                        if (variant != null) {
+                                variant.setStockQuantity(
+                                                variant.getStockQuantity() - quantity);
+                        } else {
+                                product.setStockQuantity(
+                                                product.getStockQuantity() - quantity);
 
-                        productRepository.save(product);
+                                productRepository.save(product);
+                        }
                 }
 
-                // Calculate the admin-configured Mix & Match offer on the backend.
+                // Calculate the admin-configured Mix & Match offer.
                 BigDecimal mixMatchDiscount = MixMatchPricing.calculateDiscount(cartItems);
                 boolean mixMatchActive = MixMatchPricing.hasEligibleBundle(cartItems);
 
                 // Coupons and Mix & Match cannot be combined.
                 if (mixMatchActive && request.getCouponCode() != null
                                 && !request.getCouponCode().isBlank()) {
+
                         throw new IllegalArgumentException(
                                         "Coupons cannot be combined with the Mix & Match ₹999 offer.");
                 }
 
-                // Order.discountAmount stores the total discount (bundle or coupon).
+                // Order.discountAmount stores the total discount.
                 BigDecimal discountAmount = mixMatchDiscount;
                 String appliedCouponCode = null;
 
@@ -183,6 +214,7 @@ public class OrderService {
                         discountAmount = coupon.discountAmount();
                         appliedCouponCode = coupon.code();
                 }
+
                 // Flat ₹10 delivery charge on every order.
                 BigDecimal deliveryCharge = new BigDecimal("10.00");
 
@@ -226,7 +258,7 @@ public class OrderService {
                 return mapToResponse(order);
         }
 
-        // CUSTOMER: Cancel an order and restore product stock.
+        // CUSTOMER: Cancel an order and restore stock.
         @Transactional
         public OrderResponse cancelOrder(Long userId, Long orderId) {
 
@@ -239,20 +271,40 @@ public class OrderService {
                                                         + order.getStatus());
                 }
 
-                // Restore the quantity of every product in the order.
+                // Restore the quantity of every product or size variant.
                 for (OrderItem item : order.getItems()) {
 
                         Product product = productRepository.findById(item.getProductId())
                                         .orElseThrow(() -> new ResourceNotFoundException(
                                                         "Product not found while restoring stock"));
 
-                        product.setStockQuantity(
-                                        product.getStockQuantity() + item.getQuantity());
+                        if (item.getProductVariantId() != null) {
 
-                        productRepository.save(product);
+                                ProductVariant variant = productVariantRepository
+                                                .findById(item.getProductVariantId())
+                                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                                "Product variant not found while restoring stock"));
+
+                                int currentStock = variant.getStockQuantity() == null
+                                                ? 0
+                                                : variant.getStockQuantity();
+
+                                variant.setStockQuantity(
+                                                currentStock + item.getQuantity());
+
+                        } else {
+
+                                int currentStock = product.getStockQuantity() == null
+                                                ? 0
+                                                : product.getStockQuantity();
+
+                                product.setStockQuantity(
+                                                currentStock + item.getQuantity());
+
+                                productRepository.save(product);
+                        }
                 }
 
-                // Update order status only after restoring stock.
                 // Release coupon usage when the order is cancelled.
                 if (order.getCouponCode() != null
                                 && !order.getCouponCode().isBlank()) {
@@ -260,10 +312,10 @@ public class OrderService {
                         couponService.releaseCouponRedemption(order.getCouponCode());
                 }
 
-                // Update order status after restoring stock.
                 order.setStatus("CANCELLED");
 
                 Order cancelledOrder = orderRepository.save(order);
+
                 return mapToResponse(cancelledOrder);
         }
 
@@ -277,6 +329,7 @@ public class OrderService {
         }
 
         // Convert Order entity to OrderResponse.
+        // Convert Order entity to OrderResponse.
         private OrderResponse mapToResponse(Order order) {
 
                 List<OrderItemResponse> items = order.getItems()
@@ -284,6 +337,8 @@ public class OrderService {
                                 .map(item -> new OrderItemResponse(
                                                 item.getId(),
                                                 item.getProductId(),
+                                                item.getProductVariantId(),
+                                                item.getSelectedSize(),
                                                 item.getProductName(),
                                                 item.getProductSku(),
                                                 item.getProductImageUrl(),
@@ -399,10 +454,31 @@ public class OrderService {
                                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                                 "Product not found while restoring stock"));
 
-                                product.setStockQuantity(
-                                                product.getStockQuantity() + item.getQuantity());
+                                if (item.getProductVariantId() != null) {
 
-                                productRepository.save(product);
+                                        ProductVariant variant = productVariantRepository
+                                                        .findById(item.getProductVariantId())
+                                                        .orElseThrow(() -> new ResourceNotFoundException(
+                                                                        "Product variant not found while restoring stock"));
+
+                                        int currentStock = variant.getStockQuantity() == null
+                                                        ? 0
+                                                        : variant.getStockQuantity();
+
+                                        variant.setStockQuantity(
+                                                        currentStock + item.getQuantity());
+
+                                } else {
+
+                                        int currentStock = product.getStockQuantity() == null
+                                                        ? 0
+                                                        : product.getStockQuantity();
+
+                                        product.setStockQuantity(
+                                                        currentStock + item.getQuantity());
+
+                                        productRepository.save(product);
+                                }
                         }
 
                         // Release coupon usage.

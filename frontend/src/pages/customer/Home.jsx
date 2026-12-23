@@ -369,10 +369,16 @@ function Home() {
     const openProduct = (p) => navigate(`/product/${p.id}`);
 
     const pick = (dept, name = "All") => {
-        setDepartment(dept);
-        setCategory(name);
         setOpenMenu(null);
         setMobileMenu(false);
+
+        if (dept) {
+            navigate(`/shop/${dept.toLowerCase()}`);
+            return;
+        }
+
+        setDepartment(null);
+        setCategory(name);
         scrollToShop();
     };
 

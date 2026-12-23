@@ -646,6 +646,42 @@
     }
 }
 
+/* GO TO BAG BUTTON */
+.pd-go-to-bag {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid #282c3f;
+    background: #fff;
+    color: #282c3f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    animation: bagSuccess 0.35s ease;
+}
+
+.pd-go-to-bag:hover {
+    background: #282c3f;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.pd-go-to-bag:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 600px) {
+    .pd-go-to-bag {
+        min-height: 50px;
+    }
+}
+
 /* Accessibility */
 @media (prefers-reduced-motion: reduce) {
     .pd-main-image>img.pd-zoom-image {

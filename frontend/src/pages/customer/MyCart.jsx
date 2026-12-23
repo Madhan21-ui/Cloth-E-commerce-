@@ -305,6 +305,15 @@ const styles = `
     color: var(--dn-muted);
     font-weight: 600;
 }
+.cart-product-size {
+    margin: 4px 0 7px;
+    color: var(--dn-muted);
+    font-size: 0.88rem;
+}
+.cart-product-size strong {
+    color: var(--dn-ink);
+    font-weight: 700;
+}
 .cart-stock {
     display: inline-block;
     padding: 3px 10px;
@@ -716,7 +725,7 @@ function MyCart() {
 
                         <button
                             className="cart-primary-button"
-                            onClick={() => navigate("/")}
+                            onClick={() => navigate("/shop")}
                         >
                             Start Shopping
                         </button>

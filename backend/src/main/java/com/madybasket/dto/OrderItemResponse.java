@@ -1,4 +1,3 @@
-
 package com.madybasket.dto;
 
 import lombok.AllArgsConstructor;
@@ -12,6 +11,8 @@ public class OrderItemResponse {
 
     private Long id;
     private Long productId;
+    private Long productVariantId;
+    private String selectedSize;
     private String productName;
     private String productSku;
     private String productImageUrl;

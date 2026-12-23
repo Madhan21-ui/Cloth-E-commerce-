@@ -68,7 +68,7 @@ const STYLES = `
   background-image: repeating-linear-gradient(135deg, #ffffff08 0, #ffffff08 2px, transparent 2px, transparent 6px),
     linear-gradient(135deg, #12294a 0%, #1e4170 55%, #2f5d8f 100%);
   color: #fff;
-  padding: 28px 0 44px;
+  padding: 28px 0 32px;
   border-radius: 0 0 30px 30px;
   position: relative;
   overflow: hidden;
@@ -124,7 +124,7 @@ const STYLES = `
 }
 
 .sdo-main {
-  margin-top: -22px;
+  margin-top: 16px;
   padding-bottom: 72px;
 }
 
@@ -345,6 +345,7 @@ const STYLES = `
 }
 
 .sdo-item-info span {
+  display: block;
   color: var(--muted);
   font-size: 13px;
 }
@@ -866,14 +867,19 @@ function MyOrders() {
                               src={item.productImageUrl || FALLBACK_IMAGE}
                               alt={item.productName}
                               onError={(e) => {
-                                e.currentTarget.src = FALLBACK_IMAGE;
+                                // Stop retrying if the fallback also fails
+                                if (e.currentTarget.src !== FALLBACK_IMAGE) {
+                                  e.currentTarget.src = FALLBACK_IMAGE;
+                                }
                               }}
                             />
                             <div className="sdo-item-info">
                               <h4>{item.productName}</h4>
+                              {item.selectedSize && (
+                                <span>Size: {item.selectedSize}</span>
+                              )}
                               <span>Qty: {item.quantity}</span>
                             </div>
-                            <strong>{formatPrice(item.lineTotal)}</strong>
                           </div>
                         ))}
                       </div>

@@ -262,6 +262,12 @@ function OrderDetails() {
                                                     </span>
                                                 )}
 
+                                                {item.selectedSize && (
+                                                    <p>
+                                                        Size: <strong>{item.selectedSize}</strong>
+                                                    </p>
+                                                )}
+
                                                 <p>
                                                     Quantity: {item.quantity}
                                                 </p>
