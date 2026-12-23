@@ -43,6 +43,63 @@ function getArray(data) {
     return [];
 }
 
+// The /admin/products API returns Cloudinary URLs in imageUrl and imageUrls.
+// Keep absolute Cloudinary URLs unchanged; do not prepend the API host.
+function getProductImage(product) {
+    // The live /admin/products response uses imageUrl and imageUrls.
+    const candidates = [
+        product?.imageUrl,
+        Array.isArray(product?.imageUrls) ? product.imageUrls[0] : null,
+        product?.thumbnailUrl,
+        product?.thumbnail
+    ];
+
+    const image = candidates.find(value =>
+        typeof value === 'string' && value.trim().length > 0
+    );
+
+    // Cloudinary URLs are absolute HTTPS URLs. Return them unchanged.
+    return image ? image.trim() : '';
+}
+
+function ProductThumbnail({ imageUrl, productName, onPreview }) {
+    const [imageFailed, setImageFailed] = useState(false);
+
+    if (!imageUrl || imageFailed) {
+        return (
+            <div
+                className="coupon-product-image-placeholder"
+                title={imageFailed ? 'Image URL failed to load' : 'No product image URL'}
+                aria-label="Product image unavailable"
+            >
+                <Package size={22} />
+            </div>
+        );
+    }
+
+    return (
+        <div className="coupon-product-image-wrap">
+            <img
+                src={imageUrl}
+                alt={productName || 'Product'}
+                className="coupon-product-image"
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onClick={event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onPreview(imageUrl);
+                }}
+                onError={() => {
+                    console.error('Product image failed to load:', imageUrl);
+                    setImageFailed(true);
+                }}
+            />
+        </div>
+    );
+}
+
 function formatDate(date) {
     if (!date) return 'No expiry';
     return new Date(date).toLocaleDateString('en-IN', {
@@ -64,6 +121,7 @@ function AdminCoupons() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [form, setForm] = useState(initialForm);
+    const [previewImage, setPreviewImage] = useState(null);
 
     const loadData = async () => {
         setLoading(true);
@@ -709,27 +767,118 @@ function AdminCoupons() {
                 }
 
                 .coupon-product-option {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 9px;
+                    display: grid !important;
+                    grid-template-columns: 20px 64px minmax(0, 1fr) auto !important;
+                    align-items: center !important;
+                    column-gap: 12px !important;
+                    width: 100% !important;
+                    min-height: 82px !important;
+                    padding: 10px 12px !important;
                     border-bottom: 1px solid #f0f2f5;
                     font-size: 12px;
                     cursor: pointer;
+                    text-align: left;
+                    box-sizing: border-box;
                 }
 
-                .coupon-product-option:last-child { border: 0; }
+                .coupon-product-option:last-child { border-bottom: 0; }
 
-                .coupon-product-option input {
+                .coupon-product-option input[type="checkbox"] {
+                    display: block !important;
+                    width: 17px !important;
+                    height: 17px !important;
+                    min-width: 17px !important;
+                    max-width: 17px !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    flex: none !important;
                     accent-color: #168b45;
                 }
 
-                .coupon-product-option span {
-                    flex: 1;
-                    color: #344054;
+                .coupon-product-image-wrap,
+                .coupon-product-image-placeholder {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    width: 64px !important;
+                    height: 64px !important;
+                    min-width: 64px !important;
+                    max-width: 64px !important;
+                    overflow: hidden;
+                    border-radius: 9px;
+                    border: 1px solid #e5e7eb;
+                    background: #f8f9fb;
+                    box-sizing: border-box;
                 }
 
-                .coupon-product-option small { color: #929baa; }
+                .coupon-product-image {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                    min-width: 0 !important;
+                    max-width: none !important;
+                    object-fit: contain !important;
+                    padding: 2px;
+                    opacity: 1 !important;
+                    visibility: visible !important;
+                    cursor: zoom-in;
+                }
+
+                .coupon-product-image-placeholder {
+                    color: #929baa;
+                }
+
+                .coupon-product-option > span {
+                    display: block;
+                    min-width: 0;
+                    color: #344054;
+                    font-weight: 600;
+                    overflow-wrap: anywhere;
+                }
+
+                .coupon-product-option small {
+                    color: #929baa;
+                    white-space: nowrap;
+                    justify-self: end;
+                }
+
+                .coupon-image-preview {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 2000;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 25px;
+                    background: rgba(15, 23, 42, .82);
+                    cursor: zoom-out;
+                }
+
+                .coupon-image-preview img {
+                    display: block;
+                    max-width: min(90vw, 850px);
+                    max-height: 85vh;
+                    object-fit: contain;
+                    padding: 8px;
+                    border-radius: 12px;
+                    background: white;
+                    cursor: default;
+                }
+
+                .coupon-image-preview-close {
+                    position: absolute;
+                    top: 18px;
+                    right: 18px;
+                    width: 38px;
+                    height: 38px;
+                    display: grid;
+                    place-items: center;
+                    border: 0;
+                    border-radius: 9px;
+                    background: white;
+                    color: #172033;
+                    cursor: pointer;
+                }
 
                 .coupon-form-footer {
                     display: flex;
@@ -1127,28 +1276,43 @@ function AdminCoupons() {
                                                     No products available. Check your admin products API.
                                                 </p>
                                             ) : (
-                                                products.map(product => (
-                                                    <label
-                                                        className="coupon-product-option"
-                                                        key={product.id}
-                                                    >
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={form.productIds.includes(
-                                                                Number(product.id)
-                                                            )}
-                                                            onChange={() => handleProductSelection(
-                                                                product.id
-                                                            )}
-                                                        />
-                                                        <span>
-                                                            {product.name || product.productName}
-                                                        </span>
-                                                        <small>
-                                                            ₹{product.price ?? 0}
-                                                        </small>
-                                                    </label>
-                                                ))
+                                                products.map(product => {
+                                                    const productName =
+                                                        product.name || product.productName || 'Unnamed product';
+                                                    const productImage = getProductImage(product);
+
+                                                    return (
+                                                        <label
+                                                            className="coupon-product-option"
+                                                            key={product.id}
+                                                            data-product-id={product.id}
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={form.productIds.includes(
+                                                                    Number(product.id)
+                                                                )}
+                                                                onChange={() => handleProductSelection(
+                                                                    product.id
+                                                                )}
+                                                            />
+
+                                                            <ProductThumbnail
+                                                                imageUrl={productImage}
+                                                                productName={productName}
+                                                                onPreview={setPreviewImage}
+                                                            />
+
+                                                            <span>
+                                                                {productName}
+                                                            </span>
+
+                                                            <small>
+                                                                ₹{product.price ?? 0}
+                                                            </small>
+                                                        </label>
+                                                    );
+                                                })
                                             )}
                                         </div>
 
@@ -1274,6 +1438,31 @@ function AdminCoupons() {
                             </div>
                         </form>
                     </div>
+                </div>
+            )}
+
+            {previewImage && (
+                <div
+                    className="coupon-image-preview"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Product image preview"
+                    onClick={() => setPreviewImage(null)}
+                >
+                    <button
+                        type="button"
+                        className="coupon-image-preview-close"
+                        aria-label="Close image preview"
+                        onClick={() => setPreviewImage(null)}
+                    >
+                        <X size={20} />
+                    </button>
+
+                    <img
+                        src={previewImage}
+                        alt="Product preview"
+                        onClick={event => event.stopPropagation()}
+                    />
                 </div>
             )}
         </div>
