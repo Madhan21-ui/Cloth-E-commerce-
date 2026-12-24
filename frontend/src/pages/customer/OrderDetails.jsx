@@ -419,7 +419,6 @@ function OrderDetails() {
                                 <span>Order Number</span>
                                 <strong>{order.orderNumber}</strong>
                             </div>
-
                             <div className="payment-detail-row">
                                 <span>Order Date</span>
                                 <strong>
@@ -427,7 +426,6 @@ function OrderDetails() {
                                 </strong>
                             </div>
                         </section>
-
                         {/* Cancel Order */}
                         {canCancel && (
                             <button
@@ -451,10 +449,9 @@ function OrderDetails() {
                                 )}
                             </button>
                         )}
-
                         <button
                             className="continue-shopping-button"
-                            onClick={() => navigate('/')}
+                            onClick={() => navigate('/shop')}
                         >
                             Continue Shopping
                         </button>
