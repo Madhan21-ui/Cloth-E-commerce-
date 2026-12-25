@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     ShoppingBag,
     Package,
+    Warehouse,
     TicketPercent,
     Users,
     Store,
@@ -30,7 +31,8 @@ function AdminLayout() {
         { name: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
         { name: 'Orders', path: '/admin/orders', icon: ShoppingBag },
         { name: 'Products', path: '/admin/products', icon: Package },
-           { name: 'Coupons', path: '/admin/coupons', icon: TicketPercent },
+        { name: 'Inventory', path: '/admin/inventory', icon: Warehouse },
+        { name: 'Coupons', path: '/admin/coupons', icon: TicketPercent },
         { name: 'Customers', path: '/admin/customers', icon: Users },
     ];
 

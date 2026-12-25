@@ -27,7 +27,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminCustomers from "./pages/admin/AdminCustomers";
-
+import AdminInventory from "./pages/admin/AdminInventory";
 // Routes and layouts
 import MainLayout from "./layouts/MainLayout";
 import AdminRoute from "./routes/AdminRoute";
@@ -64,6 +64,7 @@ function App() {
           <Route path="orders" element={<AdminOrders />} />
           <Route path="coupons" element={<AdminCoupons />} />
           <Route path="customers" element={<AdminCustomers />} />
+          <Route path="inventory" element={<AdminInventory />} />
         </Route>
       </Route>
 
